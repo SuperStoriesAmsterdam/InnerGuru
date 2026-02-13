@@ -11,7 +11,12 @@
       "Bash(node -e:*)",
       "Bash(printf:*)",
       "Bash(echo:*)",
-      "Bash(export ANTHROPIC_API_KEY=\"$ClaudeKey\")"
+      "Bash(export ANTHROPIC_API_KEY=\"$ClaudeKey\")",
+      "Bash(find:*)",
+      "Bash(grep:*)",
+      "Bash(head:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ]
   }
 }
