@@ -1,0 +1,179 @@
+{
+  "session_id": "test-session-2025-01-15",
+  "script_id": "ct-phase-0-intake",
+  "started_at": "2025-01-15T14:30:00Z",
+  "ended_at": "2025-01-15T14:52:00Z",
+  "steps": [
+    {
+      "state_id": "F0_ROUTER",
+      "prompts": [],
+      "user_input": null,
+      "variables_after": { "is_first_session": true, "onboarding_complete": false },
+      "timestamp": "2025-01-15T14:30:00Z"
+    },
+    {
+      "state_id": "F0_ONBOARD_01",
+      "prompts": ["Welcome. I'm glad you're here. Before we begin, I'd like to ask: do you already have some experience with Core Transformation, or is this completely new to you?"],
+      "user_input": "I've never heard of it before",
+      "variables_after": { "has_ct_experience": false },
+      "timestamp": "2025-01-15T14:30:15Z"
+    },
+    {
+      "state_id": "F0_ONBOARD_02",
+      "prompts": ["Core Transformation is a gentle process for transforming behaviors, emotional responses, and patterns of thinking that we don't like. The process feels kind to do, and can be a healing or transformation that can be mild, or sometimes profound. Whatever we want to change becomes a doorway to more wellbeing."],
+      "user_input": null,
+      "timestamp": "2025-01-15T14:30:45Z"
+    },
+    {
+      "state_id": "F0_ONBOARD_03",
+      "prompts": ["The process works with the 'unconscious' part of our minds. Here's what that means: if something were in our conscious control, we would have already changed it. But something is happening on 'automatic pilot.' When something happens automatically like that, it's as if a 'part' of us is doing it, even though consciously we don't want it. For example, there might be a part that gets anxious, or a part that criticizes you, or a part that reaches for food even when you're not hungry. Just a little understanding of this is all you need — it will make more sense as we go forward."],
+      "user_input": null,
+      "timestamp": "2025-01-15T14:31:30Z"
+    },
+    {
+      "state_id": "F0_ONBOARD_04",
+      "prompts": ["One important idea: even our negative feelings, behaviors, and thoughts have a positive purpose at a deeper level. For example, a part that gets angry at your child might deeply want love or safety. A part that creates anxiety might want to keep you safe or help you succeed. It's OK if this doesn't fully make sense yet — you'll see how it works as we go through the process."],
+      "user_input": null,
+      "timestamp": "2025-01-15T14:32:00Z"
+    },
+    {
+      "state_id": "F0_ONBOARD_05",
+      "prompts": ["Here's a quick example of how the process works: Imagine someone has an unwanted feeling — say, frustration. They turn inward and notice where they sense this feeling in their body. They welcome that part and ask it, 'What do you want?' The part might say, 'To be heard.' They step into what it's like to already be heard, and ask, 'What do you want through this that's even deeper?' The part might say, 'Connection.' And deeper still — 'Peace.' Eventually, the part arrives at a Core State — a state of Beingness, like peace, presence, or oneness. It just IS. This Core State then becomes the resource that transforms whatever they started with."],
+      "user_input": null,
+      "timestamp": "2025-01-15T14:32:45Z"
+    },
+    {
+      "state_id": "F0_ONBOARD_06",
+      "prompts": ["Is there anything you'd like to ask about before we start?"],
+      "user_input": "No, I think I'm ready",
+      "llm_response": null,
+      "variables_after": { "readiness": "READY", "onboarding_complete": true },
+      "timestamp": "2025-01-15T14:33:30Z"
+    },
+    {
+      "state_id": "F0_TOPIC_01",
+      "prompts": ["Good. So let's begin. Think of a feeling you have, a behavior, or a recurring thought — something you'd like to change or that bothers you. It doesn't have to be the biggest thing in your life. Just something that comes to mind. What would you like to work with today?"],
+      "user_input": "I get really anxious before meetings at work. Like my chest tightens and I can't think clearly.",
+      "variables_after": { "fbot": "anxiety before meetings", "fbot_type": "feeling", "context": "before meetings at work" },
+      "timestamp": "2025-01-15T14:34:00Z"
+    },
+    {
+      "state_id": "F0_TOPIC_02",
+      "prompts": ["So there's a part of you that gets anxious before meetings at work — your chest tightens and you can't think clearly. Is that right?"],
+      "user_input": "Yes, exactly",
+      "variables_after": { "fbot": "anxiety before meetings", "context": "before meetings at work" },
+      "timestamp": "2025-01-15T14:35:00Z"
+    },
+    {
+      "state_id": "F0_TRANSITION_01",
+      "prompts": [
+        "Good. We're going to work with that part now.",
+        "I'll ask you to turn your attention inward, and I'll guide you through a series of questions. There's no right or wrong answer — just notice what comes."
+      ],
+      "user_input": null,
+      "timestamp": "2025-01-15T14:35:30Z"
+    },
+    {
+      "state_id": "P1_02",
+      "prompts": ["Now, turn your attention inward... and notice where in your body you sense this part — the part that gets anxious before meetings at work. Where do you feel it?"],
+      "user_input": "In my chest, like a tightness",
+      "variables_after": { "part_location": "chest" },
+      "timestamp": "2025-01-15T14:36:30Z"
+    },
+    {
+      "state_id": "P1_03",
+      "prompts": ["Good. And now, gently welcome this part that's in your chest... Let it know that you appreciate it... And ask this part of you: 'What do you want?'"],
+      "user_input": "It wants to be prepared. It wants me to not look foolish.",
+      "variables_after": { "IO_current": "to be prepared and not look foolish", "IO_chain": ["to be prepared and not look foolish"] },
+      "timestamp": "2025-01-15T14:37:30Z"
+    },
+    {
+      "state_id": "P1_04",
+      "prompts": ["Thank this part for wanting to be prepared and not look foolish... Now step into that fully. Imagine you already have that — completely — being prepared and not looking foolish... And from this place, ask the part: 'When you have being prepared and not looking foolish, fully and completely, what do you want through having that, that's even more important?'"],
+      "user_input": "Respect. It wants respect from my colleagues.",
+      "variables_after": { "IO_current": "respect", "IO_chain": ["to be prepared and not look foolish", "respect"] },
+      "timestamp": "2025-01-15T14:38:30Z"
+    },
+    {
+      "state_id": "P1_04",
+      "prompts": ["Thank this part for wanting respect... Now step into that fully. Imagine having respect, fully and completely... And from this place, ask the part: 'When you have respect, fully and completely, what do you want through having that, that's even more important?'"],
+      "user_input": "A sense of belonging. Like I belong there.",
+      "variables_after": { "IO_current": "belonging", "IO_chain": ["to be prepared and not look foolish", "respect", "belonging"] },
+      "timestamp": "2025-01-15T14:39:30Z"
+    },
+    {
+      "state_id": "P1_04",
+      "prompts": ["Thank this part for wanting belonging... Now step into that fully. Imagine having belonging, fully and completely... And from this place, ask the part: 'When you have belonging, fully and completely, what do you want through having that, that's even more important?'"],
+      "user_input": "Peace. Just... being at peace.",
+      "llm_response": "This response suggests a Core State. 'Peace' is a state of beingness rather than an outcome.",
+      "variables_after": { "IO_current": "peace", "core_state": "peace", "IO_chain": ["to be prepared and not look foolish", "respect", "belonging", "peace"] },
+      "timestamp": "2025-01-15T14:40:30Z"
+    },
+    {
+      "state_id": "P1_CS_CONFIRM",
+      "prompts": ["Peace... Just notice what it's like to have this sense of peace, right now... Just being in it... This is what we call a Core State. How does that feel?"],
+      "user_input": "It feels really calm. Like everything is okay.",
+      "variables_after": { "core_state": "peace" },
+      "timestamp": "2025-01-15T14:41:30Z"
+    },
+    {
+      "state_id": "P2_REVERSAL_START",
+      "prompts": ["Good. Now we're going to take this Core State — this peace — and let it begin to transform your experience. Starting from this place of peace..."],
+      "user_input": null,
+      "timestamp": "2025-01-15T14:42:00Z"
+    },
+    {
+      "state_id": "P2_REVERSAL_STEP",
+      "prompts": ["From this place of peace, notice what it's like to experience belonging, already having peace as the foundation... What is belonging like now, with peace already there?"],
+      "user_input": "It's different. It's not something I need to earn. It's just... there.",
+      "variables_after": { "reversal_index": 2 },
+      "timestamp": "2025-01-15T14:43:00Z"
+    },
+    {
+      "state_id": "P2_REVERSAL_STEP",
+      "prompts": ["And from this place, with peace and belonging already there, notice what respect is like now..."],
+      "user_input": "It doesn't feel as urgent. I already have what I need.",
+      "variables_after": { "reversal_index": 1 },
+      "timestamp": "2025-01-15T14:44:00Z"
+    },
+    {
+      "state_id": "P2_REVERSAL_STEP",
+      "prompts": ["And now, with peace, belonging, and respect already there, notice what being prepared and not looking foolish is like now..."],
+      "user_input": "It's funny... it doesn't seem so important anymore. I feel relaxed about it.",
+      "variables_after": { "reversal_index": 0 },
+      "timestamp": "2025-01-15T14:45:00Z"
+    },
+    {
+      "state_id": "P2_REVERSAL_FBOT",
+      "prompts": ["And now, with all of that — peace, belonging, respect, being prepared — already there as your foundation... notice what happens with that anxiety before meetings at work. What is it like now?"],
+      "user_input": "It's much lighter. It's not gone but it's like... it doesn't control me. I can just be there.",
+      "variables_after": { "fbot": "anxiety before meetings" },
+      "timestamp": "2025-01-15T14:46:00Z"
+    },
+    {
+      "state_id": "P2_COMPLETE",
+      "prompts": [
+        "Good. Just let this settle in, in whatever way feels right...",
+        "Take a moment to appreciate what you've experienced today."
+      ],
+      "user_input": "Thank you. That was really powerful.",
+      "variables_after": {
+        "fbot": "anxiety before meetings",
+        "context": "before meetings at work",
+        "part_location": "chest",
+        "IO_chain": ["to be prepared and not look foolish", "respect", "belonging", "peace"],
+        "core_state": "peace"
+      },
+      "timestamp": "2025-01-15T14:47:00Z"
+    }
+  ],
+  "final_variables": {
+    "fbot": "anxiety before meetings",
+    "fbot_type": "feeling",
+    "context": "before meetings at work",
+    "part_location": "chest",
+    "IO_chain": ["to be prepared and not look foolish", "respect", "belonging", "peace"],
+    "core_state": "peace",
+    "reversal_index": 0
+  }
+}

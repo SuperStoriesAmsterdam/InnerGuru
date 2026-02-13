@@ -1,0 +1,591 @@
+{
+  "script_id": "ct_phase_1_2",
+  "version": "0.1.0",
+  "metadata": {
+    "name": "Core Transformation — Phases 1 & 2",
+    "description": "Guides the user through discovering their Part's Outcome Chain to a Core State (Phase 1), then reverses the chain with the Core State (Phase 2).",
+    "method": "Core Transformation®",
+    "language": "en",
+    "author": "Connirae Andreas",
+    "license_holder": "Andreas NLP",
+    "estimated_duration_minutes": 30,
+    "phases": [
+      { "id": "phase_1", "name": "Outcome Chain", "description": "Discover what the Part wants, iterating deeper until a Core State is reached" },
+      { "id": "phase_2", "name": "Reversal", "description": "Reverse the Outcome Chain, letting the Core State radiate through each IO" }
+    ]
+  },
+
+  "variables": {
+    "FBoT": {
+      "type": "string",
+      "description": "Feeling, Behavior, or Thought the user wants to change",
+      "initial_value": null
+    },
+    "context": {
+      "type": "string",
+      "description": "Where, when, and with whom the FBoT occurs",
+      "initial_value": null
+    },
+    "part_location": {
+      "type": "string",
+      "description": "Where in the body the Part is located",
+      "initial_value": null
+    },
+    "IO_chain": {
+      "type": "string[]",
+      "description": "Ordered list of all Intended Outcomes, from first to deepest",
+      "initial_value": []
+    },
+    "IO_current": {
+      "type": "string",
+      "description": "The most recently extracted Intended Outcome",
+      "initial_value": null
+    },
+    "IO_previous": {
+      "type": "string",
+      "description": "The IO before the current one — used in overshoot fallback",
+      "initial_value": null
+    },
+    "core_state": {
+      "type": "string",
+      "description": "The confirmed Core State",
+      "initial_value": null
+    },
+    "reversal_index": {
+      "type": "number",
+      "description": "Counter for the reversal loop — starts at IO_chain.length - 2 (the IO before the Core State) and decrements to 0",
+      "initial_value": null
+    },
+    "user_overshoot_response": {
+      "type": "string",
+      "description": "The user's response that was detected as an overshoot (consequence, not deeper state)",
+      "initial_value": null
+    },
+    "is_first_ct": {
+      "type": "boolean",
+      "description": "Whether this is the user's first Core Transformation session",
+      "initial_value": true
+    },
+    "pre_score": {
+      "type": "number",
+      "description": "Pre-session wellbeing score (1-10)",
+      "initial_value": null
+    },
+    "post_score": {
+      "type": "number",
+      "description": "Post-session wellbeing score (1-10)",
+      "initial_value": null
+    }
+  },
+
+  "initial_state": "P1_01",
+
+  "states": {
+
+    "P1_01": {
+      "id": "P1_01",
+      "label": "Identify FBoT",
+      "phase": "phase_1",
+      "prompts": [
+        {
+          "text": "What feeling, behavior, or thought would you like to change?",
+          "script_reference": "Step 1A"
+        }
+      ],
+      "input": { "type": "free_text" },
+      "extraction": {
+        "targets": [
+          { "variable": "FBoT", "action": "set", "preserve_exact_words": true }
+        ],
+        "llm_instruction": "Extract a concise label for the feeling, behavior, or thought the user wants to change. Use the user's own words as closely as possible."
+      },
+      "safety_check": true,
+      "transitions": [
+        { "condition": "always", "target": "P1_01b", "notes": "After FBoT extraction" }
+      ]
+    },
+
+    "P1_01b": {
+      "id": "P1_01b",
+      "label": "Context",
+      "phase": "phase_1",
+      "prompts": [
+        {
+          "text": "Where, when, and with whom do you experience this {FBoT}?",
+          "script_reference": "Step 1B"
+        }
+      ],
+      "input": { "type": "free_text" },
+      "extraction": {
+        "targets": [
+          { "variable": "context", "action": "set", "preserve_exact_words": false }
+        ],
+        "llm_instruction": "Extract the situational context: location, timing, and people involved."
+      },
+      "transitions": [
+        { "condition": "always", "target": "P1_02", "notes": "After context extraction" }
+      ]
+    },
+
+    "P1_02": {
+      "id": "P1_02",
+      "label": "Reliving & Part Activation",
+      "phase": "phase_1",
+      "prompts": [
+        {
+          "text": "Take a moment to relax and go inside… Think of a specific time when {FBoT} occurred… Step mentally into that situation, see what you saw, hear what you heard, feel what you felt… As you relive this experience, notice any internal images, sounds, or feelings… Since you did not consciously generate {FBoT}, it is as if a part of you generated it.",
+          "script_reference": "Step 2 — VERBATIM hypnotic language",
+          "pause_after": { "type": "breath", "breath_count": 2 }
+        }
+      ],
+      "input": { "type": "none" },
+      "transitions": [
+        { "condition": "always", "target": "P1_03", "notes": "Auto-advance after guided instruction" }
+      ],
+      "notes": "This is pure guided instruction. The LLM fills in {FBoT} only. No words added or removed."
+    },
+
+    "P1_03": {
+      "id": "P1_03",
+      "label": "Locate the Part",
+      "phase": "phase_1",
+      "prompts": [
+        {
+          "text": "You can begin to sense this part of yourself, in your body or around you… And where do you experience this part being located?",
+          "script_reference": "Step 3"
+        }
+      ],
+      "input": { "type": "free_text" },
+      "extraction": {
+        "targets": [
+          { "variable": "part_location", "action": "set", "preserve_exact_words": true }
+        ],
+        "llm_instruction": "Extract the body location where the user experiences the part. E.g. 'in my chest', 'in my stomach', 'behind my eyes'."
+      },
+      "transitions": [
+        { "condition": "always", "target": "P1_04", "notes": "After part location extraction" }
+      ]
+    },
+
+    "P1_04": {
+      "id": "P1_04",
+      "label": "Thank the Part",
+      "phase": "phase_1",
+      "prompts": [
+        {
+          "text": "Even though you don't know what the positive purpose of this part is, you can begin to thank this part for being there, because we know it has a positive purpose — it wants something positive.",
+          "script_reference": "Step 4 — VERBATIM",
+          "pause_after": { "type": "timed", "duration_seconds": 5 }
+        }
+      ],
+      "input": { "type": "none" },
+      "transitions": [
+        { "condition": "always", "target": "P1_05", "notes": "Auto-advance after guided instruction" }
+      ]
+    },
+
+    "P1_05": {
+      "id": "P1_05",
+      "label": "First Intended Outcome",
+      "phase": "phase_1",
+      "prompts": [
+        {
+          "text": "Ask this part: 'What do you want?'… Relax and notice what response you get back from this part of yourself.",
+          "script_reference": "Step 5"
+        },
+        {
+          "text": "You can direct the question to the location of this part, and notice what happens in that area and what response comes back. The response may be a feeling, sound or words, or an image.",
+          "condition": "is_first_ct == true",
+          "script_reference": "Step 5 — first-time variant"
+        }
+      ],
+      "input": { "type": "free_text" },
+      "extraction": {
+        "targets": [
+          { "variable": "IO_current", "action": "set", "preserve_exact_words": true },
+          { "variable": "IO_chain", "action": "append", "preserve_exact_words": true }
+        ],
+        "llm_instruction": "Extract the Intended Outcome — what the part wants. Store the user's exact words. This is the first IO in the chain."
+      },
+      "safety_check": true,
+      "transitions": [
+        { "condition": "always", "target": "P1_06", "notes": "After first IO extraction" }
+      ]
+    },
+
+    "P1_06": {
+      "id": "P1_06",
+      "label": "Thank for Response",
+      "phase": "phase_1",
+      "prompts": [
+        {
+          "text": "Thank this part for its response.",
+          "script_reference": "Step 6 — VERBATIM"
+        }
+      ],
+      "input": { "type": "none" },
+      "transitions": [
+        { "condition": "always", "target": "P1_07", "notes": "Enter the Outcome Chain loop" }
+      ]
+    },
+
+    "P1_07": {
+      "id": "P1_07",
+      "label": "Step into IO & Ask Deeper",
+      "phase": "phase_1",
+      "prompts": [
+        {
+          "label": "A",
+          "text": "Invite this part to step into how it is to already have {IO_current}… fully and completely.",
+          "script_reference": "Step 7A",
+          "pause_after": { "type": "breath", "breath_count": 2 }
+        },
+        {
+          "label": "B",
+          "text": "And as this part experiences {IO_current}, ask this part: 'If you have {IO_current}, what do you want, through having this, that is even deeper or more important?'",
+          "script_reference": "Step 7B"
+        }
+      ],
+      "input": { "type": "free_text" },
+      "extraction": {
+        "targets": [
+          { "variable": "IO_previous", "action": "set", "preserve_exact_words": true },
+          { "variable": "IO_current", "action": "set", "preserve_exact_words": true },
+          { "variable": "IO_chain", "action": "append", "preserve_exact_words": true }
+        ],
+        "llm_instruction": "First, copy the current {IO_current} to {IO_previous}. Then extract the new IO from the user's response and set it as {IO_current}. Append the new IO to {IO_chain}. Preserve the user's exact words."
+      },
+      "safety_check": true,
+      "transitions": [
+        { "condition": "always", "target": "P1_08", "notes": "Thank and evaluate" }
+      ],
+      "notes": "This is the core loop. P1_07 → P1_08 repeats until a Core State is detected."
+    },
+
+    "P1_08": {
+      "id": "P1_08",
+      "label": "Thank & Evaluate",
+      "phase": "phase_1",
+      "prompts": [
+        {
+          "text": "Thank this part for its response.",
+          "script_reference": "Step 8 — VERBATIM"
+        }
+      ],
+      "input": { "type": "none" },
+      "llm_evaluation": {
+        "task": "Determine whether {IO_current} is a Core State or not",
+        "criteria": [
+          {
+            "label": "IS a Core State",
+            "description": "A state of being that simply 'is.' It can go through any moment in time. It is not dependent on circumstances, other people, or actions.",
+            "examples": ["peace", "oneness", "beingness", "presence", "Is-ness", "love (as a state that simply is)", "OKness", "wholeness"]
+          },
+          {
+            "label": "NOT: something you do",
+            "description": "Actions or achievements are not Core States",
+            "examples": ["succeeding", "achieving", "performing", "helping others"]
+          },
+          {
+            "label": "NOT: something from others",
+            "description": "Things that depend on other people's behavior are not Core States",
+            "examples": ["love FROM others", "recognition", "approval", "power over others"]
+          },
+          {
+            "label": "NOT: something you know",
+            "description": "Knowledge or cognitive states are not Core States",
+            "examples": ["wisdom", "insight", "understanding", "clarity"]
+          },
+          {
+            "label": "NOT: self-reflexive",
+            "description": "States that reference the self as object are not Core States",
+            "examples": ["self-love", "self-confidence", "self-acceptance"]
+          },
+          {
+            "label": "NOT: a specific emotion",
+            "description": "Emotions that fluctuate are not Core States",
+            "examples": ["contentment", "pride", "courage", "confidence", "joy", "happiness"]
+          },
+          {
+            "label": "NOT: a consequence or result",
+            "description": "CRITICAL — outcomes or life changes that would RESULT from a Core State. This indicates the user has stepped OUT of the state into mental processing.",
+            "examples": ["my whole life is different", "easily making friends", "being successful in my career", "having better relationships", "feeling free to be myself"]
+          }
+        ],
+        "output_key": "core_state_check",
+        "possible_outputs": ["not_core_state", "possible_core_state"],
+        "when_uncertain": "possible_core_state"
+      },
+      "transitions": [
+        { "condition": "eval.core_state_check == 'not_core_state'", "target": "P1_07", "notes": "Not a Core State — loop back, ask deeper" },
+        { "condition": "eval.core_state_check == 'possible_core_state'", "target": "P1_09", "notes": "Might be a Core State — go to verification" }
+      ]
+    },
+
+    "P1_09": {
+      "id": "P1_09",
+      "label": "Core State Verification",
+      "phase": "phase_1",
+      "prompts": [
+        {
+          "label": "A",
+          "text": "Invite this part to step into how it is to already have {IO_current}… fully and completely.",
+          "script_reference": "Step 9A",
+          "pause_after": { "type": "breath", "breath_count": 2 }
+        },
+        {
+          "label": "B",
+          "text": "Ask this part: 'Is there something even deeper or more core that you want through having {IO_current}?'",
+          "script_reference": "Step 9B"
+        }
+      ],
+      "input": { "type": "free_text" },
+      "safety_check": true,
+      "llm_evaluation": {
+        "task": "Analyze the user's response to the verification question. Three possible outcomes: (1) User confirms nothing deeper — Core State confirmed. (2) User gives a consequence/result — overshoot detected. (3) User gives something genuinely deeper — new IO found.",
+        "criteria": [
+          {
+            "label": "nothing_deeper",
+            "description": "User says no, shakes head, says 'this is it', 'nothing deeper', or gives a non-verbal confirmation that {IO_current} is the deepest level.",
+            "examples": ["no", "nothing", "this is it", "that's everything", "I don't think so"]
+          },
+          {
+            "label": "consequence_detected",
+            "description": "User gives a response that is a RESULT or CONSEQUENCE of the Core State, not something deeper. This means they stepped out of the experiential state into mental processing. Key signal: the response describes something that would happen IF you had the Core State, rather than a deeper state of being.",
+            "examples": ["easily making friends", "being successful", "everyone would respect me", "I would feel free to do anything", "my relationships would improve"]
+          },
+          {
+            "label": "deeper_io_found",
+            "description": "User gives a genuinely deeper state of being that meets Core State criteria better than the current one, or is a legitimate deeper desire.",
+            "examples": ["peace", "just being", "oneness with everything"]
+          }
+        ],
+        "output_key": "verification_result",
+        "possible_outputs": ["nothing_deeper", "consequence_detected", "deeper_io_found"],
+        "when_uncertain": "nothing_deeper"
+      },
+      "transitions": [
+        {
+          "condition": "eval.verification_result == 'nothing_deeper'",
+          "target": "P1_09_CONFIRMED",
+          "actions": [
+            { "type": "set_variable", "variable": "core_state", "value": "{IO_current}" }
+          ],
+          "notes": "Core State confirmed"
+        },
+        {
+          "condition": "eval.verification_result == 'consequence_detected'",
+          "target": "P1_09_FALLBACK",
+          "actions": [
+            { "type": "set_variable", "variable": "user_overshoot_response", "value": "{user_response}" }
+          ],
+          "notes": "Overshoot detected — use Advanced Tip 7 fallback"
+        },
+        {
+          "condition": "eval.verification_result == 'deeper_io_found'",
+          "target": "P1_07",
+          "actions": [
+            { "type": "set_variable", "variable": "IO_previous", "value": "{IO_current}" },
+            { "type": "set_variable", "variable": "IO_current", "value": "{user_response}" },
+            { "type": "set_variable", "variable": "IO_chain", "value": "append:{user_response}" }
+          ],
+          "notes": "Genuinely deeper IO found — back to the loop"
+        }
+      ]
+    },
+
+    "P1_09_FALLBACK": {
+      "id": "P1_09_FALLBACK",
+      "label": "Overshoot Correction",
+      "phase": "phase_1",
+      "prompts": [
+        {
+          "text": "Thank this part for that response. I have a sense that {IO_previous} is at a very deep level — it is a state of being, a state that simply is. So thank this part for the response '{user_overshoot_response}', and ask this part: 'Is '{user_overshoot_response}' something that is wanted at an even deeper level? Or is it a beautiful consequence of already having {IO_previous}, without being deeper?'",
+          "script_reference": "Advanced Tip 7, p.13 — VERBATIM structure"
+        }
+      ],
+      "input": { "type": "free_text" },
+      "llm_evaluation": {
+        "task": "Determine whether the user agrees that their previous response was a consequence, or insists it is genuinely deeper.",
+        "criteria": [
+          {
+            "label": "is_consequence",
+            "description": "User acknowledges it's a consequence of the Core State, not something deeper",
+            "examples": ["yes it's a consequence", "you're right", "it comes from that", "oh I see, yes"]
+          },
+          {
+            "label": "is_deeper",
+            "description": "User insists it IS genuinely deeper, not a consequence",
+            "examples": ["no, it really is deeper", "it's more fundamental", "that's not the same"]
+          }
+        ],
+        "output_key": "fallback_result",
+        "possible_outputs": ["is_consequence", "is_deeper"],
+        "when_uncertain": "is_consequence"
+      },
+      "transitions": [
+        {
+          "condition": "eval.fallback_result == 'is_consequence'",
+          "target": "P1_09_CONFIRMED",
+          "actions": [
+            { "type": "set_variable", "variable": "core_state", "value": "{IO_previous}" }
+          ],
+          "notes": "{IO_previous} is the Core State — the overshoot response was a consequence"
+        },
+        {
+          "condition": "eval.fallback_result == 'is_deeper'",
+          "target": "P1_07",
+          "actions": [
+            { "type": "set_variable", "variable": "IO_current", "value": "{user_overshoot_response}" },
+            { "type": "set_variable", "variable": "IO_chain", "value": "append:{user_overshoot_response}" }
+          ],
+          "notes": "User insists it's deeper — respect that, back to loop"
+        }
+      ]
+    },
+
+    "P1_09_CONFIRMED": {
+      "id": "P1_09_CONFIRMED",
+      "label": "Core State Confirmed",
+      "phase": "phase_1",
+      "prompts": [],
+      "input": { "type": "none" },
+      "transitions": [
+        {
+          "condition": "always",
+          "target": "P2_01",
+          "actions": [
+            { "type": "set_variable", "variable": "reversal_index", "value": "IO_chain.length - 2" }
+          ],
+          "notes": "Initialize reversal counter. Start at the IO just before the Core State."
+        }
+      ],
+      "notes": "Silent transition state. No prompt, no input. Just sets up Phase 2."
+    },
+
+
+    "P2_01": {
+      "id": "P2_01",
+      "label": "Framing",
+      "phase": "phase_2",
+      "prompts": [
+        {
+          "text": "Somehow our inner parts get the idea that in order to experience Core States like {core_state}, we first need to do and get certain things. Unfortunately that doesn't work very well. We don't experience our Core States very often when we go about it that way. The way to experience a Core State is to simply step into it and have it.",
+          "script_reference": "Phase 2, Step 1 — VERBATIM"
+        }
+      ],
+      "input": { "type": "none" },
+      "transitions": [
+        { "condition": "always", "target": "P2_02", "notes": "Auto-advance" }
+      ]
+    },
+
+    "P2_02": {
+      "id": "P2_02",
+      "label": "Step into Core State",
+      "phase": "phase_2",
+      "prompts": [
+        {
+          "text": "Invite this part to now step into {core_state}… and ask this part to notice: 'When you already have {core_state} in an ongoing way, how does already having {core_state} make things different?'",
+          "script_reference": "Phase 2, Step 2",
+          "pause_after": { "type": "breath", "breath_count": 2 }
+        }
+      ],
+      "input": { "type": "free_text" },
+      "transitions": [
+        { "condition": "always", "target": "P2_03", "notes": "Start reversal loop" }
+      ],
+      "notes": "Response is acknowledged but not extracted as a named field."
+    },
+
+    "P2_03": {
+      "id": "P2_03",
+      "label": "Reversal Loop",
+      "phase": "phase_2",
+      "prompts": [
+        {
+          "text": "Ask this part: 'How does already having {core_state}, as a way of being, radiate through, transform, or enrich {IO_reversal_current}?'",
+          "script_reference": "Phase 2, Step 3"
+        }
+      ],
+      "input": { "type": "free_text" },
+      "transitions": [
+        {
+          "condition": "reversal_index > 0",
+          "target": "P2_03",
+          "actions": [
+            { "type": "decrement", "variable": "reversal_index" }
+          ],
+          "notes": "More IOs remaining — loop with next IO (working backwards). {IO_reversal_current} is resolved by engine as IO_chain[reversal_index]."
+        },
+        {
+          "condition": "reversal_index <= 0",
+          "target": "P2_04",
+          "notes": "All IOs reversed — proceed to original situation"
+        }
+      ],
+      "notes": "The engine resolves {IO_reversal_current} as IO_chain[reversal_index]. The reversal_index was initialized in P1_09_CONFIRMED and decrements each iteration."
+    },
+
+    "P2_04": {
+      "id": "P2_04",
+      "label": "Transform Original Situation",
+      "phase": "phase_2",
+      "prompts": [
+        {
+          "label": "A",
+          "text": "Ask this part: 'How does already having {core_state}, as a way of being, transform or enrich your experience of the situation you started with?'",
+          "script_reference": "Phase 2, Step 4A",
+          "pause_after": { "type": "breath", "breath_count": 2 }
+        },
+        {
+          "label": "B",
+          "text": "Ask this part: 'How does already having {core_state}, as a way of being, transform or enrich your experience in other situations where you used to have {FBoT}?'",
+          "script_reference": "Phase 2, Step 4B"
+        }
+      ],
+      "input": { "type": "free_text" },
+      "transitions": [
+        { "condition": "always", "target": "P2_05", "notes": "To future pacing" }
+      ]
+    },
+
+    "P2_05": {
+      "id": "P2_05",
+      "label": "Future Pacing",
+      "phase": "phase_2",
+      "prompts": [
+        {
+          "text": "Now that this part is filled with {core_state} as a way of being, you can invite this part to move into future situations, and notice how {core_state}, being there naturally, makes things different… You can notice what new behaviors and responses naturally emerge as expressions of {core_state}…",
+          "script_reference": "Phase 2, Step 5 — VERBATIM",
+          "pause_after": { "type": "breath", "breath_count": 3 }
+        }
+      ],
+      "input": { "type": "none" },
+      "transitions": [
+        { "condition": "always", "target": "SESSION_END", "notes": "End of Phase 1+2" }
+      ]
+    },
+
+    "SESSION_END": {
+      "id": "SESSION_END",
+      "label": "Session End",
+      "phase": "phase_2",
+      "prompts": [
+        {
+          "text": "Take a moment to notice how you feel now… When you're ready, how would you rate how you feel on a scale of 1 to 10?",
+          "script_reference": "Post-session check-in"
+        }
+      ],
+      "input": { "type": "scale", "scale_range": { "min": 1, "max": 10 } },
+      "extraction": {
+        "targets": [
+          { "variable": "post_score", "action": "set" }
+        ],
+        "llm_instruction": "Extract the numeric score from the user's response."
+      },
+      "transitions": [],
+      "notes": "Terminal state. Session data is persisted: {FBoT}, {context}, {part_location}, {IO_chain}, {core_state}, {pre_score}, {post_score}."
+    }
+  }
+}
